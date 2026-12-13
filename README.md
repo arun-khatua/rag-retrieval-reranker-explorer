@@ -4,7 +4,7 @@ A Django REST API and React application for comparing embedding cosine-similarit
 
 ## About me
 
-I’m [@Devn913](https://github.com/Devn913), building practical projects to understand agentic AI, embeddings, retrieval, reranking, and RAG systems. I created this explorer to make the difference between semantic search and LLM-assisted relevance ranking visible and easier to experiment with.
+I’m [@jus-a-dev](https://github.com/jus-a-dev), building practical projects to understand agentic AI, embeddings, retrieval, reranking, and RAG systems. I created this explorer to make the difference between semantic search and LLM-assisted relevance ranking visible and easier to experiment with.
 
 ## Setup
 
