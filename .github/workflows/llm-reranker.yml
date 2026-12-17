@@ -1,0 +1,99 @@
+name: llm-reranker
+
+# Tests the npm package on every change to it, and publishes it to npm when a
+# tag like `llm-reranker-v0.2.0` is pushed. The tag must match package.json.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/llm-reranker/**'
+      - '.github/workflows/llm-reranker.yml'
+    tags:
+      - 'llm-reranker-v*'
+  pull_request:
+    paths:
+      - 'packages/llm-reranker/**'
+      - '.github/workflows/llm-reranker.yml'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: packages/llm-reranker
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: packages/llm-reranker/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - if: matrix.node == 22
+        uses: actions/upload-artifact@v7
+        with:
+          name: llm-reranker-dist
+          path: packages/llm-reranker/dist
+
+  # The build tools need Node 22+, but the published package supports Node 18+.
+  # Run the built bundles on the older runtimes.
+  runtime-compat:
+    name: Runtime (Node ${{ matrix.node }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: llm-reranker-dist
+          path: packages/llm-reranker/dist
+      - run: node test/smoke/dist.mjs
+      - run: node test/smoke/dist.cjs
+
+  publish:
+    name: Publish to npm
+    if: startsWith(github.ref, 'refs/tags/llm-reranker-v')
+    needs: [test, runtime-compat]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: packages/llm-reranker/package-lock.json
+      - run: npm ci
+      - name: Check the tag matches package.json
+        run: |
+          tag_version="${GITHUB_REF_NAME#llm-reranker-v}"
+          package_version="$(node -p "require('./package.json').version")"
+          if [ "$tag_version" != "$package_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $package_version"
+            exit 1
+          fi
+      # prepublishOnly runs typecheck, tests and build before publishing.
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

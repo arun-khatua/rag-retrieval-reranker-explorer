@@ -39,6 +39,24 @@ The React development server proxies `/api` to Django. Each non-empty input line
 
 Both accept `{ "documents": ["chunk one"], "query": "text", "top_k": 3 }`.
 
+## Use the reranker in your own project
+
+The Groq reranker is also published as a standalone, dependency-free npm package, [`llm-reranker`](packages/llm-reranker), for any JavaScript or TypeScript RAG pipeline:
+
+```bash
+npm install llm-reranker
+```
+
+```ts
+import { rerank } from 'llm-reranker';
+
+// GROQ_API_KEY is read from the environment.
+const results = await rerank(query, retrievedChunks, { topN: 5 });
+// [{ index, document, score, rank }, ...] best first
+```
+
+It uses the same prompt and validation as this explorer's backend. It also works with LangChain `Document`s and with any OpenAI-compatible provider. See the [package README](packages/llm-reranker/README.md) for every option.
+
 ## Worked example: old petrol car running cost
 
 This example shows why a semantic retrieval stage and an LLM reranker complement each other. Enter the following document chunks, one per line:
@@ -86,4 +104,17 @@ In a production RAG system, only the highest-ranked chunks are typically include
 ```bash
 .venv/bin/python backend/manage.py test retrieval.tests
 cd frontend && npm test && npm run lint && npm run build
+cd packages/llm-reranker && npm test && npm run typecheck && npm run build
 ```
+
+### Releasing `llm-reranker`
+
+1. Bump `version` in [packages/llm-reranker/package.json](packages/llm-reranker/package.json) (for example with `npm version patch --no-git-tag-version`) and commit.
+2. Tag the commit and push the tag:
+
+   ```bash
+   git tag llm-reranker-v0.1.1
+   git push origin llm-reranker-v0.1.1
+   ```
+
+The [llm-reranker workflow](.github/workflows/llm-reranker.yml) tests the package and checks that the tag matches `package.json`. It then publishes to npm with provenance, using the `NPM_TOKEN` repository secret.
