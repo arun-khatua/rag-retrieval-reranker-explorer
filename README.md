@@ -59,7 +59,7 @@ const results = await rerank(query, retrievedChunks, { topN: 5 });
 // [{ index, document, score, rank }, ...] best first
 ```
 
-It uses the same prompt and validation as this explorer's backend. It also works with LangChain `Document`s and with any OpenAI-compatible provider. See the [package README](packages/llm-reranker/README.md) for every option.
+A copy is also listed under this repository's Packages as `@jus-a-dev/llm-reranker`, but installing from npm as above is simpler because GitHub Packages requires a token. It uses the same prompt and validation as this explorer's backend. It also works with LangChain `Document`s and with any OpenAI-compatible provider. See the [package README](packages/llm-reranker/README.md) for every option.
 
 ## Worked example: old petrol car running cost
 

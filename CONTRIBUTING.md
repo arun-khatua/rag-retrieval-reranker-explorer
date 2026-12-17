@@ -138,7 +138,7 @@ The package follows [semantic versioning](https://semver.org). While the version
    git push origin llm-reranker-v0.1.1
    ```
 
-The [workflow](.github/workflows/llm-reranker.yml) runs every check, confirms the tag matches `package.json`, and publishes to npm with provenance, using the `NPM_TOKEN` repository secret.
+The [workflow](.github/workflows/llm-reranker.yml) runs every check, confirms the tag matches `package.json`, and publishes to npm with provenance, using the `NPM_TOKEN` repository secret. It also publishes the same build to GitHub Packages as `@jus-a-dev/llm-reranker` (GitHub only accepts scoped names), using the built-in `GITHUB_TOKEN`. You can re-run that part from the Actions tab with **Run workflow**; it skips versions that already exist.
 
 ## License
 

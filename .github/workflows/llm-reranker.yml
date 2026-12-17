@@ -11,6 +11,8 @@ on:
       - '.github/workflows/llm-reranker.yml'
     tags:
       - 'llm-reranker-v*'
+  # Run by hand to publish the current package.json version to GitHub Packages.
+  workflow_dispatch:
   pull_request:
     paths:
       - 'packages/llm-reranker/**'
@@ -109,3 +111,50 @@ jobs:
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # GitHub Packages only accepts scoped names, so the same build is published as
+  # @jus-a-dev/llm-reranker there. npmjs.com remains the main install source.
+  publish-github-packages:
+    name: Publish to GitHub Packages
+    if: startsWith(github.ref, 'refs/tags/llm-reranker-v') || github.event_name == 'workflow_dispatch'
+    needs: [test, runtime-compat]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@jus-a-dev'
+          cache: npm
+          cache-dependency-path: packages/llm-reranker/package-lock.json
+      - run: npm ci
+      - name: Check the tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag_version="${GITHUB_REF_NAME#llm-reranker-v}"
+          package_version="$(node -p "require('./package.json').version")"
+          if [ "$tag_version" != "$package_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $package_version"
+            exit 1
+          fi
+      - name: Use the scoped name GitHub Packages requires
+        run: npm pkg set name=@jus-a-dev/llm-reranker publishConfig.registry=https://npm.pkg.github.com
+      - name: Skip versions that are already on GitHub Packages
+        id: gpr
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$(npm view "@jus-a-dev/llm-reranker@$version" version 2>/dev/null || true)" = "$version" ]; then
+            echo "@jus-a-dev/llm-reranker@$version is already on GitHub Packages; nothing to publish."
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # prepublishOnly runs typecheck, tests, build and verify-pack before publishing.
+      - if: steps.gpr.outputs.already_published != 'true'
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
