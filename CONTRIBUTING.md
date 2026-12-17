@@ -88,7 +88,7 @@ CI runs the package checks automatically on every pull request that touches `pac
 - **Model changes.** Groq retires models regularly. Before you change `DEFAULT_MODEL` or recommend a model in the docs, check that your key can use it:
 
   ```bash
-  curl -s https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY" | grep '"id"'
+  curl -s https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY" | grep -o '"id":"[^"]*"'
   ```
 
 To try the package against the real API with your own key, build it and run a script with Node's `--env-file` flag. That way the key is loaded from `.env` and never typed into the terminal:

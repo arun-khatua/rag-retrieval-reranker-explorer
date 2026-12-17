@@ -30,6 +30,6 @@ REST_FRAMEWORK = {
 }
 
 HF_EMBEDDING_MODEL = os.environ.get("HF_EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-GROQ_RERANK_MODEL = os.environ.get("GROQ_RERANK_MODEL", "llama-3.1-8b-instant")
+GROQ_RERANK_MODEL = os.environ.get("GROQ_RERANK_MODEL", "openai/gpt-oss-20b")
 MAX_DOCUMENTS = 100
 MAX_DOCUMENT_LENGTH = 4_000

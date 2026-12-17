@@ -4,7 +4,9 @@ All notable changes to `llm-reranker` are recorded here. The format follows [Kee
 
 ## [Unreleased]
 
-First release (to be published as 0.1.0).
+## [0.1.0] - 2026-12-17
+
+First release.
 
 ### Added
 
@@ -19,4 +21,5 @@ First release (to be published as 0.1.0).
 - Tolerates replies wrapped in a markdown code fence or preceded by a `<think>` reasoning block.
 - ESM, CommonJS and TypeScript declarations. Runs on Node 18+ and other runtimes with a global `fetch`. No runtime dependencies.
 
-[Unreleased]: https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/commits/main/packages/llm-reranker
+[Unreleased]: https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/compare/llm-reranker-v0.1.0...HEAD
+[0.1.0]: https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/releases/tag/llm-reranker-v0.1.0

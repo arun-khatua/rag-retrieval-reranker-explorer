@@ -1,8 +1,13 @@
 # llm-reranker
 
+[![npm version](https://img.shields.io/npm/v/llm-reranker.svg)](https://www.npmjs.com/package/llm-reranker)
+[![CI](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/actions/workflows/llm-reranker.yml/badge.svg)](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/actions/workflows/llm-reranker.yml)
+[![node](https://img.shields.io/node/v/llm-reranker.svg)](https://www.npmjs.com/package/llm-reranker)
+[![license](https://img.shields.io/npm/l/llm-reranker.svg)](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/blob/main/LICENSE)
+
 Rerank RAG retrieval results with an LLM. Pass a query and the candidate chunks your vector search returned. An LLM scores each chunk from 0 to 100 against the full query, and you get the chunks back best first.
 
-- **Zero dependencies.** It uses the global `fetch`, so it runs on Node 18+, Bun, Deno and edge runtimes.
+- **Zero dependencies.** It uses the global `fetch`, so it runs on Node 18+ and other runtimes with `fetch`, such as Bun, Deno and edge functions.
 - **Groq by default.** Fast, cheap inference with `openai/gpt-oss-20b`, Groq's recommended small model.
 - **Any OpenAI-compatible API.** Point `baseURL` at OpenAI, OpenRouter, Together or a local Ollama.
 - **Strict output checking.** Every candidate must be scored exactly once, or the call fails with a typed error instead of returning a silently wrong order.
@@ -20,7 +25,7 @@ Embedding similarity finds chunks that *sound* like the query. That can rank a n
 npm install llm-reranker
 ```
 
-Get a free API key at [console.groq.com](https://console.groq.com/keys), then set it:
+You need Node.js 18 or newer (or another runtime with a global `fetch`) and an API key. Get a free key at [console.groq.com](https://console.groq.com/keys), then set it:
 
 ```bash
 export GROQ_API_KEY=gsk_...
@@ -72,6 +77,24 @@ CommonJS works too: `const { rerank } = require('llm-reranker');`
 | `signal` | none | An `AbortSignal` that cancels the request. |
 | `fetch` | `globalThis.fetch` | A custom `fetch` implementation. |
 
+## Models
+
+The default is `openai/gpt-oss-20b` on Groq. These Groq models all ranked the right chunk first in the worked example and scored every candidate in a 20-chunk test:
+
+| Model | Groq status | When to use it |
+| --- | --- | --- |
+| `openai/gpt-oss-20b` (default) | Production | Fast and the cheapest. A good default for most pipelines. |
+| `openai/gpt-oss-120b` | Production | More nuanced scores for long or subtle candidates. Roughly twice as slow and costly. |
+| `qwen/qwen3.8-27b` | Preview | Fastest in testing, but Groq marks preview models as not for production. |
+
+Groq retires models over time. To see which models your key can use right now, run:
+
+```bash
+curl -s https://api.groq.com/openai/v1/models -H "Authorization: Bearer $GROQ_API_KEY" | grep -o '"id":"[^"]*"'
+```
+
+If the configured model is no longer available, calls fail with a `provider_error` whose `status` is 404.
+
 ## Documents that are objects
 
 Strings are sent as-is. For objects, the reranker reads a `text` field, then a `pageContent` field. That means LangChain `Document`s work without extra setup, and you get your original objects back:
@@ -112,7 +135,7 @@ await rerank(query, chunks, {
 });
 
 // Local Ollama (no key needed)
-await rerank(query, chunks, { baseURL: 'http://localhost:11434/v1', model: 'llama3.1' });
+await rerank(query, chunks, { baseURL: 'http://localhost:11434/v1', model: 'gpt-oss:20b' });
 ```
 
 `GROQ_API_KEY` is never sent to a non-Groq `baseURL`. Pass `apiKey` explicitly for other providers.
@@ -124,7 +147,7 @@ Failures throw a `RerankError` with a `code`:
 | `code` | When |
 | --- | --- |
 | `missing_api_key` | No `apiKey` was passed and `GROQ_API_KEY` is not set. |
-| `provider_error` | Network failure or a non-2xx response. `error.status` holds the HTTP status, and `error.cause` holds the response body. |
+| `provider_error` | Network failure or a non-2xx response. For an HTTP error, `error.status` holds the status and `error.cause` is a `ProviderResponse` with the `status`, `headers` and `body`. For a network failure, `error.cause` is the original error. |
 | `invalid_response` | The model's reply was not JSON, or did not score every candidate exactly once from 0 to 100. |
 
 ```ts
@@ -149,6 +172,14 @@ Invalid arguments, such as a blank query, `topN: 0` or a document with no readab
 - **Scores are judgments, not probabilities.** Compare them within one call. Don't use them as fixed thresholds across queries.
 - **Chunk text goes into the prompt.** A document that contains instructions can try to steer the model. Treat the ranking as a relevance signal, not a security boundary.
 
+## Links
+
+- [Changelog](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/blob/main/packages/llm-reranker/CHANGELOG.md)
+- [Source code](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/tree/main/packages/llm-reranker)
+- [Report a bug or request a feature](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/issues/new/choose)
+- [Contributing guide](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/blob/main/CONTRIBUTING.md)
+- [Security policy](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/blob/main/SECURITY.md)
+
 ## License
 
-MIT
+[MIT](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/blob/main/LICENSE) © Dev Nirwal

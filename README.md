@@ -1,5 +1,9 @@
 # Embedding Explorer
 
+[![npm version](https://img.shields.io/npm/v/llm-reranker.svg?label=llm-reranker)](https://www.npmjs.com/package/llm-reranker)
+[![llm-reranker CI](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/actions/workflows/llm-reranker.yml/badge.svg)](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/actions/workflows/llm-reranker.yml)
+[![license](https://img.shields.io/github/license/jus-a-dev/rag-retrieval-reranker-explorer.svg)](LICENSE)
+
 A Django REST API and React application for comparing embedding cosine-similarity retrieval with Groq LLM reranking.
 
 ## About me
@@ -15,7 +19,7 @@ python3 -m venv .venv
 cd frontend && npm install
 ```
 
-Add a `GROQ_API_KEY` to `.env` to use the reranking page. The default `GROQ_RERANK_MODEL` is `llama-3.1-8b-instant`; override it only with a model enabled for the deployment Groq account. Embeddings are generated locally with the configurable Hugging Face sentence-transformer model.
+Add a `GROQ_API_KEY` to `.env` to use the reranking page. The default `GROQ_RERANK_MODEL` is `openai/gpt-oss-20b`; override it only with a model enabled for your Groq account. Embeddings are generated locally with the configurable Hugging Face sentence-transformer model.
 
 ## Run locally
 
@@ -41,7 +45,7 @@ Both accept `{ "documents": ["chunk one"], "query": "text", "top_k": 3 }`.
 
 ## Use the reranker in your own project
 
-The Groq reranker is also published as a standalone, dependency-free npm package, [`llm-reranker`](packages/llm-reranker), for any JavaScript or TypeScript RAG pipeline:
+The Groq reranker is also published as a standalone, dependency-free npm package, [`llm-reranker`](https://www.npmjs.com/package/llm-reranker) (source in [`packages/llm-reranker`](packages/llm-reranker)), for any JavaScript or TypeScript RAG pipeline on Node 18+:
 
 ```bash
 npm install llm-reranker
