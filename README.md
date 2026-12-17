@@ -104,17 +104,15 @@ In a production RAG system, only the highest-ranked chunks are typically include
 ```bash
 .venv/bin/python backend/manage.py test retrieval.tests
 cd frontend && npm test && npm run lint && npm run build
-cd packages/llm-reranker && npm test && npm run typecheck && npm run build
+cd packages/llm-reranker && npm run typecheck && npm test && npm run build && npm run verify-pack
 ```
 
-### Releasing `llm-reranker`
+To release a new version of `llm-reranker`, follow the steps in [CONTRIBUTING.md](CONTRIBUTING.md#releasing-llm-reranker-maintainers).
 
-1. Bump `version` in [packages/llm-reranker/package.json](packages/llm-reranker/package.json) (for example with `npm version patch --no-git-tag-version`) and commit.
-2. Tag the commit and push the tag:
+## Contributing
 
-   ```bash
-   git tag llm-reranker-v0.1.1
-   git push origin llm-reranker-v0.1.1
-   ```
+Contributions are welcome, from bug reports to new features. Start with [CONTRIBUTING.md](CONTRIBUTING.md), which covers setup, the checks to run and how pull requests are reviewed. Please also read the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
-The [llm-reranker workflow](.github/workflows/llm-reranker.yml) tests the package and checks that the tag matches `package.json`. It then publishes to npm with provenance, using the `NPM_TOKEN` repository secret.
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,62 @@
+name: Bug report
+description: Something doesn't work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. **Never paste API keys or npm tokens here.** Check logs and screenshots before posting.
+        To report a security problem, use [a private security advisory](https://github.com/jus-a-dev/rag-retrieval-reranker-explorer/security/advisories/new) instead.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - llm-reranker (npm package)
+        - Explorer backend (Django API)
+        - Explorer frontend (React UI)
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The smallest code snippet or list of steps that shows the problem.
+      placeholder: |
+        ```ts
+        import { rerank } from 'llm-reranker';
+        const results = await rerank('query', ['doc one', 'doc two']);
+        ```
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Package version, Node.js or Python version, operating system, and the model if it's relevant.
+      placeholder: llm-reranker 0.1.0, Node 22.12, macOS 15, openai/gpt-oss-20b
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output
+      description: Paste the full error, including `error.code` and `error.status` for a `RerankError`. Remove any keys first.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this hasn't been reported yet.
+          required: true
+        - label: I removed all API keys, tokens and other secrets from this report.
+          required: true
