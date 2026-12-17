@@ -2,7 +2,7 @@ import { RerankError } from './errors.js';
 import type { Reranker, RerankerDefaults, RerankOptions, RerankResult } from './types.js';
 
 export const DEFAULT_BASE_URL = 'https://api.groq.com/openai/v1';
-export const DEFAULT_MODEL = 'llama-3.1-8b-instant';
+export const DEFAULT_MODEL = 'openai/gpt-oss-20b';
 
 const GROQ_HOSTNAME = 'api.groq.com';
 const RETRY_BASE_DELAY_MS = 500;
@@ -175,7 +175,7 @@ async function requestCompletion({ url, apiKey, model, prompt, signal, fetchImpl
 export function parseScores(content: string, count: number): number[] {
   let payload: unknown;
   try {
-    payload = JSON.parse(stripCodeFence(content));
+    payload = JSON.parse(extractJson(content));
   } catch (error) {
     throw new RerankError('invalid_response', 'The model did not return valid JSON.', { cause: error });
   }
@@ -276,9 +276,14 @@ function defaultGetText(document: unknown, index: number): string {
   );
 }
 
-function stripCodeFence(content: string): string {
-  const match = /^\s*```(?:json)?\s*\n([\s\S]*?)\n?```\s*$/i.exec(content);
-  return match ? match[1]! : content;
+/**
+ * Removes wrappers some models put around the JSON: a leading `<think>…</think>` reasoning block
+ * (Qwen with raw reasoning, DeepSeek-R1 and similar on Ollama) and a markdown code fence.
+ */
+function extractJson(content: string): string {
+  const withoutReasoning = content.replace(/^\s*<think>[\s\S]*?<\/think>/i, '');
+  const fenced = /^\s*```(?:json)?\s*\n([\s\S]*?)\n?```\s*$/i.exec(withoutReasoning);
+  return fenced ? fenced[1]! : withoutReasoning;
 }
 
 function readEnv(name: string): string | undefined {

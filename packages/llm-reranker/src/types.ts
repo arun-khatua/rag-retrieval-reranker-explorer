@@ -5,7 +5,7 @@ export interface RerankOptions<T = unknown> {
    * environment, so a Groq key cannot leak to another host.
    */
   apiKey?: string;
-  /** Chat model used to score the candidates. Default: `llama-3.1-8b-instant`. */
+  /** Chat model used to score the candidates. Default: `openai/gpt-oss-20b`. */
   model?: string;
   /** Base URL of an OpenAI-compatible API. Default: `https://api.groq.com/openai/v1`. */
   baseURL?: string;

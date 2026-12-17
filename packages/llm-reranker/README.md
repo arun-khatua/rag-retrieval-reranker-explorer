@@ -3,7 +3,7 @@
 Rerank RAG retrieval results with an LLM. Pass a query and the candidate chunks your vector search returned. An LLM scores each chunk from 0 to 100 against the full query, and you get the chunks back best first.
 
 - **Zero dependencies.** It uses the global `fetch`, so it runs on Node 18+, Bun, Deno and edge runtimes.
-- **Groq by default.** Fast, cheap inference with `llama-3.1-8b-instant`.
+- **Groq by default.** Fast, cheap inference with `openai/gpt-oss-20b`, Groq's recommended small model.
 - **Any OpenAI-compatible API.** Point `baseURL` at OpenAI, OpenRouter, Together or a local Ollama.
 - **Strict output checking.** Every candidate must be scored exactly once, or the call fails with a typed error instead of returning a silently wrong order.
 - **ESM, CommonJS and TypeScript types included.**
@@ -64,7 +64,7 @@ CommonJS works too: `const { rerank } = require('llm-reranker');`
 | Option | Default | Description |
 | --- | --- | --- |
 | `apiKey` | `process.env.GROQ_API_KEY` | API key. The environment variable is only read when `baseURL` is Groq. |
-| `model` | `'llama-3.1-8b-instant'` | Chat model that scores the candidates. |
+| `model` | `'openai/gpt-oss-20b'` | Chat model that scores the candidates. |
 | `baseURL` | `'https://api.groq.com/openai/v1'` | Any OpenAI-compatible API. |
 | `topN` | all | Return only the best `topN` results. |
 | `getText` | see below | `(document, index) => string`: which text to send for each document. |
@@ -95,7 +95,7 @@ const results = await rerank(query, rows, { getText: (row) => `${row.title}\n${r
 ```ts
 import { createReranker } from 'llm-reranker';
 
-const reranker = createReranker({ model: 'llama-3.3-70b-versatile', topN: 5 });
+const reranker = createReranker({ model: 'openai/gpt-oss-120b', topN: 5 });
 const results = await reranker.rerank(query, chunks);
 ```
 
@@ -145,7 +145,7 @@ Invalid arguments, such as a blank query, `topN: 0` or a document with no readab
 
 ## Limits and tips
 
-- **Rerank candidates, not a corpus.** All documents go into a single prompt, so pass your first-stage top-k (10–50 chunks is typical) and keep each chunk to a few hundred words. A larger model such as `llama-3.3-70b-versatile` gives more reliable scores on long or subtle candidates.
+- **Rerank candidates, not a corpus.** All documents go into a single prompt, so pass your first-stage top-k (10–50 chunks is typical) and keep each chunk to a few hundred words. A larger model such as `openai/gpt-oss-120b` gives more reliable scores on long or subtle candidates.
 - **Scores are judgments, not probabilities.** Compare them within one call. Don't use them as fixed thresholds across queries.
 - **Chunk text goes into the prompt.** A document that contains instructions can try to steer the model. Treat the ranking as a relevance signal, not a security boundary.
 

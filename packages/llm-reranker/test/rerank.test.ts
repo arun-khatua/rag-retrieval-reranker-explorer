@@ -77,10 +77,10 @@ describe('rerank', () => {
   it('uses the model and API key passed in options', async () => {
     const fetch = fakeFetch(completion(rankings([0, 90])));
 
-    await rerank('query', ['doc'], { fetch, apiKey: 'explicit-key', model: 'llama-3.3-70b-versatile' });
+    await rerank('query', ['doc'], { fetch, apiKey: 'explicit-key', model: 'openai/gpt-oss-120b' });
 
     expect(fetch.mock.calls[0]![1]!.headers).toMatchObject({ authorization: 'Bearer explicit-key' });
-    expect(sentBody(fetch).model).toBe('llama-3.3-70b-versatile');
+    expect(sentBody(fetch).model).toBe('openai/gpt-oss-120b');
   });
 
   it('throws missing_api_key without calling the provider', async () => {
@@ -130,6 +130,16 @@ describe('rerank', () => {
     const [result] = await rerank('query', ['doc'], { fetch });
 
     expect(result!.score).toBe(12);
+  });
+
+  it('ignores a leading <think> reasoning block', async () => {
+    const fetch = fakeFetch(
+      completion('<think>\nDoc 0 mentions "score": 0 but answers it.\n</think>\n{"rankings":[{"id":0,"score":88}]}'),
+    );
+
+    const [result] = await rerank('query', ['doc'], { fetch });
+
+    expect(result!.score).toBe(88);
   });
 
   it('retries a malformed reply once by default', async () => {
