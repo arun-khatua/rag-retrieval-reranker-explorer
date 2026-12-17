@@ -52,7 +52,8 @@
     "build": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run verify-pack",
+    "verify-pack": "node scripts/verify-pack.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
